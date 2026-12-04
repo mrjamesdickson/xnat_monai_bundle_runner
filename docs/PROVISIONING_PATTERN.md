@@ -1,15 +1,15 @@
 # Should the runner be a custom image? — the setup/wrapup provisioning pattern
 
-Recorded 2026-09-03. **Decision pending** (James: "I can't decide right now"). Nothing in
+Recorded 2026-09-03. **Decision pending.** Nothing in
 this repo has been changed on the strength of it.
 
 ## The question
 
 Today this repo ships a custom image, `xnatworks/monai-bundle-runner`, that is stock
-PyTorch plus a pip install of MONAI plus 25 KB of our own scripts. James's position:
-
-> I like having official images with xnatworks stuff either in a setup container or a
-> wrapup container. People trust the official image. We are just provisioning.
+PyTorch plus a pip install of MONAI plus 25 KB of our own scripts. The alternative
+architectural principle is to run unmodified upstream/official images and isolate
+XNATWorks provisioning logic in setup and wrapup containers, improving trust and
+auditability of the base runtime image.
 
 That is the pattern every other card in the catalog already follows — TotalSegmentator,
 MOOSE and MuscleMap all run **unmodified upstream images** with `seg-wrapup` behind them.
@@ -100,7 +100,7 @@ Read `monai/bundle/scripts.py` in the 1.6.0 tag for the real pattern before choo
 The two bundle cards published on 2026-09-03 (`monai-wholebody` 1.0.0 and `monai-spleen`
 1.0.0) run on the current custom image at the pinned tag `0.1.0`, which was pushed to
 Docker Hub that day so the catalog gate could resolve a digest. Both were verified live on
-demo02: 70 structures on a chest CTPA and the spleen at 303 mL on an abdominal study, each
+a test XNAT instance: 70 structures on a chest CTPA and the spleen at 303 mL on an abdominal study, each
 with a DICOM SEG and a registered ROI collection. Rebuilding them on the official image is
 a change of provisioning, not of behaviour.
 
@@ -108,5 +108,5 @@ a change of provisioning, not of behaviour.
 
 The knowledge hub's Container Service note (hub PR #69) says the setup command line "runs
 as-is". That is true about the entrypoint but omits the replacement-key substitution above,
-which is the basis of this whole design. The note should gain that fact — held back for now
-because James asked that this material stay in the project rather than going to the hub.
+which is the basis of this whole design. This detail is kept local to this project
+documentation rather than published to the external hub.
